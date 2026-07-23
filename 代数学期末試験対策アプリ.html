@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>代数学 期末試験対策アプリ</title>
+<style>
+  :root{
+    --bg:#0f1220; --panel:#171b2e; --panel2:#1f2440; --accent:#7c9dff; --accent2:#ffb86b;
+    --text:#e9ecff; --sub:#a6acd6; --ok:#63e6be; --warn:#ff8787; --border:#2b3160;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",-apple-system,sans-serif;
+    background:linear-gradient(160deg,#0f1220,#141833 60%,#0f1220); color:var(--text); min-height:100vh;
+  }
+  header{
+    padding:22px 20px 14px; text-align:center; border-bottom:1px solid var(--border);
+    background:rgba(23,27,46,0.6); position:sticky; top:0; z-index:20; backdrop-filter:blur(6px);
+  }
+  header h1{margin:0 0 6px; font-size:1.4rem; letter-spacing:.02em;}
+  header .sub{color:var(--sub); font-size:.85rem;}
+  #countdown{
+    margin-top:10px; display:inline-flex; gap:10px; flex-wrap:wrap; justify-content:center;
+  }
+  .cbox{
+    background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+    padding:8px 14px; min-width:64px;
+  }
+  .cbox .num{font-size:1.3rem; font-weight:700; color:var(--accent2);}
+  .cbox .lab{font-size:.68rem; color:var(--sub);}
+  nav{
+    display:flex; gap:6px; overflow-x:auto; padding:10px 14px; position:sticky; top:88px; z-index:19;
+    background:rgba(15,18,32,0.9); border-bottom:1px solid var(--border);
+  }
+  nav button{
+    flex:0 0 auto; background:var(--panel); color:var(--sub); border:1px solid var(--border);
+    padding:9px 16px; border-radius:999px; cursor:pointer; font-size:.85rem; white-space:nowrap;
+    transition:.15s;
+  }
+  nav button.active{background:var(--accent); color:#0f1220; font-weight:700; border-color:var(--accent);}
+  main{max-width:920px; margin:0 auto; padding:18px 16px 60px;}
+  section.tab{display:none;}
+  section.tab.active{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+  h2{font-size:1.15rem; border-left:4px solid var(--accent); padding-left:10px; margin:26px 0 12px;}
+  h2:first-child{margin-top:4px;}
+  p{line-height:1.75; color:var(--text);}
+  .lead{color:var(--sub); font-size:.92rem; line-height:1.7;}
+  .card{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px;
+    margin-bottom:12px;
+  }
+  .plan-day{
+    background:var(--panel); border:1px solid var(--border); border-left:4px solid var(--accent2);
+    border-radius:12px; padding:14px 16px; margin-bottom:12px;
+  }
+  .plan-day h3{margin:0 0 8px; font-size:1rem; color:var(--accent2);}
+  .plan-day ul{margin:0; padding-left:20px; color:var(--text); font-size:.92rem; line-height:1.75;}
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center;}
+  select, .btn{
+    background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:8px;
+    padding:8px 12px; font-size:.85rem; cursor:pointer;
+  }
+  .btn.primary{background:var(--accent); color:#0f1220; font-weight:700; border-color:var(--accent);}
+  .btn.small{padding:5px 10px; font-size:.75rem;}
+  .counter{color:var(--sub); font-size:.82rem; margin-left:auto;}
+  /* flashcards */
+  .flash{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:0;
+    margin-bottom:12px; overflow:hidden; cursor:pointer;
+  }
+  .flash .tag{
+    display:inline-block; background:var(--panel2); color:var(--accent); font-size:.72rem;
+    padding:3px 9px; border-radius:999px; margin:12px 0 0 14px;
+  }
+  .flash .front{padding:6px 18px 14px; font-weight:600; font-size:.98rem;}
+  .flash .back{
+    padding:0 18px 16px; color:var(--sub); font-size:.9rem; line-height:1.75; display:none;
+    border-top:1px dashed var(--border); margin:0 14px; padding-top:12px;
+  }
+  .flash.open .back{display:block;}
+  .flash .foot{display:flex; justify-content:flex-end; padding:0 14px 12px; gap:6px;}
+  .flash .foot button{
+    background:transparent; border:1px solid var(--border); color:var(--sub); border-radius:8px;
+    padding:4px 10px; font-size:.72rem; cursor:pointer;
+  }
+  .flash.done{border-color:var(--ok);}
+  .flash.done .foot .markbtn{color:var(--ok); border-color:var(--ok);}
+  /* problems (accordion) */
+  .prob{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px; margin-bottom:12px; overflow:hidden;
+  }
+  .prob.done{border-color:var(--ok);}
+  .prob-head{
+    display:flex; align-items:center; gap:10px; padding:14px 16px; cursor:pointer;
+  }
+  .prob-head .tag{background:var(--panel2); color:var(--accent); font-size:.72rem; padding:3px 9px; border-radius:999px;}
+  .prob-head .ttl{font-weight:700; flex:1; font-size:.95rem;}
+  .prob-head .chev{color:var(--sub); transition:.2s;}
+  .prob.open .chev{transform:rotate(90deg);}
+  .prob-body{display:none; padding:0 18px 18px; font-size:.9rem; line-height:1.8;}
+  .prob.open .prob-body{display:block;}
+  .prob-body .statement{color:var(--text); background:var(--panel2); border-radius:10px; padding:12px 14px; margin-bottom:10px;}
+  .prob-body h4{margin:14px 0 6px; color:var(--accent2); font-size:.85rem;}
+  .prob-body ol, .prob-body ul{margin:0; padding-left:22px; color:var(--sub);}
+  .prob-body ol li, .prob-body ul li{margin-bottom:5px;}
+  details.reveal{margin-top:10px; background:var(--panel2); border-radius:10px; padding:8px 14px;}
+  details.reveal summary{cursor:pointer; color:var(--accent); font-size:.82rem; padding:4px 0;}
+  details.reveal .content{padding-top:8px; color:var(--sub);}
+  .prob-foot{display:flex; justify-content:flex-end; margin-top:12px;}
+  .prob-foot button{
+    background:transparent; border:1px solid var(--border); color:var(--sub); border-radius:8px;
+    padding:5px 12px; font-size:.75rem; cursor:pointer;
+  }
+  .prob.done .prob-foot .markbtn{color:var(--ok); border-color:var(--ok);}
+  /* progress */
+  .progbar{background:var(--panel2); border-radius:999px; height:10px; overflow:hidden; margin:8px 0 18px;}
+  .progbar > div{background:linear-gradient(90deg,var(--accent),var(--ok)); height:100%; width:0%; transition:.4s;}
+  .lecrow{
+    display:flex; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--border);
+    border-radius:10px; padding:10px 14px; margin-bottom:8px;
+  }
+  .lecrow .num{color:var(--accent2); font-weight:700; width:26px;}
+  .lecrow .name{flex:1; font-size:.88rem;}
+  .lecrow input{width:18px; height:18px;}
+  footer{text-align:center; color:var(--sub); font-size:.75rem; padding:20px; opacity:.6;}
+  .badge-ok{color:var(--ok); font-weight:700;}
+  .badge-warn{color:var(--warn); font-weight:700;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media (max-width:640px){ .grid2{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📐 代数学 期末試験 直前対策アプリ</h1>
+  <div class="sub">試験: 7月24日(金) 6限 18:37〜19:37 / 7限 20:00〜21:00（321・341号室）　大問3構成・80点満点</div>
+  <div id="countdown"></div>
+</header>
+
+<nav id="tabnav"></nav>
+
+<main>
+  <section class="tab" id="tab-home"></section>
+  <section class="tab" id="tab-q1"></section>
+  <section class="tab" id="tab-q2"></section>
+  <section class="tab" id="tab-q3"></section>
+  <section class="tab" id="tab-progress"></section>
+</main>
+
+<footer>自分専用の試験対策アプリ・全データは端末内(localStorage)にのみ保存されます。</footer>
+
+<script>
+/* ============ DATA ============ */
+const lectures = {
+  1:"群の定義・アーベル群・Z/mZ", 2:"部分群・直積群・生成系", 3:"対称群Sn・互換・偶奇",
+  4:"剰余類・ラグランジュの定理", 5:"正規部分群・準同型写像", 6:"核と像・準同型定理・中国式剰余定理",
+  7:"3つの同型定理・対応原理", 8:"巡回群・元の位数", 9:"有限生成アーベル群の構造定理・交換子群",
+  10:"共役類・中心化群・正規化群", 11:"降中心列・冪零群", 12:"導来列・可解群・Lie-Kolchin",
+  13:"群作用・軌道・Burnsideの補題"
+};
+
+const flashcards = [
+{lec:1,f:"群の定義(4条件)を述べよ",b:"① 任意のσ,τ∈Gに対しστ∈Gが一意に定まる(積の存在) ② 結合律 (στ)ω=σ(τω) ③ 単位元eの存在: eσ=σe=σ ④ 逆元の存在: 任意のσに対しσ⁻¹が存在し σσ⁻¹=σ⁻¹σ=e"},
+{lec:1,f:"『Gが群であることを示せ』の答案の型は?",b:"①積で閉じている ②結合律 ③単位元の候補を挙げてe・σ=σ・e=σを確認 ④逆元の候補を挙げてg・g⁻¹=g⁻¹・g=eを確認、の順にチェックする。(結合律は加法・行列積など既知の演算なら一言で済ませてよい)"},
+{lec:1,f:"『Gが群でないことを示せ』の攻め方は?",b:"4条件のうちどれか1つが破れる反例を1つ具体的に挙げれば終了。単位元・逆元がありそうな場合は、まず単位元の候補の性質を書き、それがGに入らない/矛盾することを背理法で示す。"},
+{lec:1,f:"単位元・逆元の一意性の根拠は?",b:"『e・σ=σ・e=σ』を満たすeは単位元しかない(一意性)。xy=1_Gならy=x⁻¹、yx=1_Gならy=x⁻¹。よって逆元も一意。また(xy)⁻¹=y⁻¹x⁻¹。"},
+{lec:1,f:"アーベル群の定義",b:"∀x,y∈G, xy=yxが成り立つ群。加法的に書く場合、積をx+y、単位元を0、逆元を-xと書く。"},
+{lec:1,f:"Z/mZの群構造は?",b:"x∼y ⇔ x-yがmの倍数、という同値関係によるZの商集合。ā・b̄=a+b、単位元0̄、逆元(ā)⁻¹=-a。"},
+{lec:1,f:"GL(n:K), SL(n:K)の定義",b:"GL(n:K)={n次正方行列A|det(A)≠0}, SL(n:K)={A|det(A)=1}。ともに行列の積で群になる(単位元は単位行列、逆元は逆行列)。"},
+{lec:2,f:"部分群の定義(4条件)",b:"H≤Gとは ①H⊂G ②1_G∈H ③∀x,y∈H, xy∈H(積で閉じる) ④∀x∈H, x⁻¹∈H。注: ①③④＋H≠∅ を示せば②は自動的に従う。"},
+{lec:2,f:"『Hが部分群となることを示せ』の答案の型",b:"①H⊂Gを確認 ②任意のx,y∈Hをとりxy∈Hを示す ③Gの単位元・逆元を具体的に求める ④単位元がHに含まれることを確認 ⑤任意のx∈Hについてx⁻¹∈Hを示す。"},
+{lec:2,f:"直積群G×Hの定義",b:"台集合G×H、積(σ1,τ1)(σ2,τ2)=(σ1σ2,τ1τ2)、単位元(1_G,1_H)、逆元(σ,τ)⁻¹=(σ⁻¹,τ⁻¹)。証明問題は定義に戻って忠実に計算すれば大体解ける。"},
+{lec:2,f:"生成系⟨S⟩の定義",b:"⟨S⟩={s1^{e1}…sn^{en} | n≥0, si∈S, ei=±1}。これはGの部分群になり、⟨S⟩=Gのとき、SをGの生成系、Sの元を生成元と呼ぶ。"},
+{lec:2,f:"Z/mZのn̄が生成する部分群を求める手順",b:"①gcd(n,m)=aとおく ②生成部分群の元はnx (x∈Z)の形で、aの倍数全体に一致することを示す ③結果は{0,a,2a,…,m-a}=⟨a⟩ となる。"},
+{lec:3,f:"対称群Snの定義",b:"Sn={σ:{1,…,n}→{1,…,n} 全単射}。積は写像の合成 σ・τ=σ∘τ(τを先に、σを後に適用)。単位元は恒等置換、逆元はσの逆写像。"},
+{lec:3,f:"巡回置換(a1 a2 … am)の意味",b:"a1→a2→…→am→a1と写し、それ以外の文字は固定する置換。長さ2の巡回置換(ij)を『互換』と呼ぶ。"},
+{lec:3,f:"Snの基本性質3つ",b:"①任意の置換は互いに文字を共有しない巡回置換の積に分解できる ②Sn=⟨(12),(23),…,(n-1 n)⟩ ③互換の積に分解したときの互換の個数の偶奇は一定。"},
+{lec:3,f:"偶置換・奇置換・sgnと交代群An",b:"互換の個数が偶数→偶置換、奇数→奇置換。sgn:Sn→{±1}は準同型写像で偶置換なら1、奇置換なら-1。An={偶置換全体}はSnの正規部分群(sgnの核)。"},
+{lec:3,f:"巡回置換を互換の積に分解する公式",b:"(a1,a2,…,am) = (a1,am)(a1,a_{m-1})…(a1,a2)。まず置換全体を互いに素な巡回置換の積に分解してから、この公式を各サイクルに適用する。"},
+{lec:4,f:"左剰余類σHの定義と等号条件",b:"σH={σh|h∈H}⊂G。σH=τH ⇔ σ⁻¹τ∈H ⇔ σ∈τH。等しくなければ交わりは空(σH∩τH=∅)。"},
+{lec:4,f:"指数[G:H]の定義",b:"G=⊔_{i∈I} g_iH(左剰余類による分割)と表したときの添字集合Iの個数(∞も許す)。"},
+{lec:4,f:"ラグランジュの定理",b:"有限群Gと部分群Hに対して |G| = |H|・[G:H]。(部分群の位数は必ずGの位数の約数になる)"},
+{lec:4,f:"位数が素数の群の部分群は?",b:"位数が素数pの有限群Gの部分群は{1_G}かG自身のみ(ラグランジュの定理から、位数の約数は1とpしかないため)。"},
+{lec:5,f:"正規部分群の定義",b:"N≤Gが正規部分群(N◁G)とは ∀σ∈G, σNσ⁻¹⊂N が成り立つこと(実際にはこれで=Nも従う)。"},
+{lec:5,f:"正規部分群であることを示す/示さないパターン",b:"①定義に忠実にgng⁻¹∈Nを確認 ②『指数2の部分群は自動的に正規』などの定理を使う ③正規にならないことを示すには gng⁻¹∉N となる具体的な組を1つ見つければよい。"},
+{lec:5,f:"アーベル群と正規部分群の関係",b:"Gがアーベル群ならば、Gの全ての部分群は正規部分群になる(xy=yxなのでσNσ⁻¹=Nは自明)。"},
+{lec:5,f:"剰余群G/Nの積の定め方",b:"N◁Gのとき、σN・τN=στN によりG/Nに群構造が入る。これを剰余群と呼ぶ(N◁Gでないと well-defined にならない点が重要)。"},
+{lec:5,f:"準同型写像・同型写像の定義",b:"f:G→Hが∀σ,τ∈G, f(στ)=f(σ)f(τ)を満たすとき準同型写像。全単射な準同型写像を同型写像と呼び、G≅Hと書く。"},
+{lec:5,f:"『準同型写像であることを示せ』の答案の型",b:"①(商集合上の写像なら)well-defined性を先に確認: a1∼a2⇒f(a1)=f(a2) ②任意のx1,x2でf(x1)f(x2)=f(x1x2)を確認 ③同型まで示すなら全単射性を確認。"},
+{lec:6,f:"核Ker(f)と像Im(f)の定義",b:"Ker(f)={σ∈G|f(σ)=1_H}はGの正規部分群。Im(f)={f(σ)|σ∈G}はHの部分群。"},
+{lec:6,f:"fが単射になる必要十分条件",b:"準同型写像fが単射 ⇔ Ker(f)={1_G}。"},
+{lec:6,f:"準同型定理",b:"f:G→Hが準同型写像のとき f̄:G/Ker(f)→H は単射で G/Ker(f)≅Im(f)。fが全射なら G/Ker(f)≅H。"},
+{lec:6,f:"『NがGの正規部分群であることを示しG/Nを決定せよ』の定石",b:"①Ker(f)=Nとなりそうな準同型f:G→Hを探す(行列群ならdet、置換群ならsgnが定番)②fが準同型でKer(f)=Nであることを示す→Nが正規と結論③Im(f)を求める④『準同型定理よりG/N≅Im(f)』と結論する。"},
+{lec:6,f:"中国式剰余定理",b:"mとnが互いに素な整数のとき Z/(mn)Z ≅ Z/mZ×Z/nZ。"},
+{lec:7,f:"第1同型定理",b:"f:G→H全射準同型、N◁Hのとき、f⁻¹(N)◁G かつ G/f⁻¹(N)≅H/N。"},
+{lec:7,f:"第2同型定理",b:"Kを部分群、Nを正規部分群とすると、NはKNの正規部分群、K∩NはKの正規部分群、K/(K∩N)≅KN/N。"},
+{lec:7,f:"第3同型定理",b:"H,Kが正規部分群でK⊂Hのとき、H/KはG/Kの正規部分群であり (G/K)/(H/K)≅G/H。"},
+{lec:7,f:"|PQ|の公式",b:"有限群Gの部分群P、正規部分群Qに対して |PQ| = |P||Q| / |P∩Q|(ベクトル空間のdim(V+W)公式の群バージョン)。"},
+{lec:7,f:"対応原理",b:"Gとその正規部分群N、商写像π:G→G/Nに対し、{G/Nの部分群} と {Nを含むGの部分群} は K↔π⁻¹(K) で1対1に対応する。"},
+{lec:7,f:"対応原理で『G/Nの部分群を求めよ』を解く手順",b:"①対応原理を確認 ②Nを含むGの部分群Hを全て書き出す ③π(H)を求める(=H/N)。これがG/Nの部分群になる。"},
+{lec:8,f:"巡回群の定義とその性質",b:"G=⟨σ⟩となるσ∈Gが存在する群。巡回群はアーベル群であり、部分群・剰余群もすべて巡回群になる。位数nの巡回群はZ/nZと同型。"},
+{lec:8,f:"元の位数の定義",b:"σⁿ=1_Gとなる最小の正の整数nをσの位数と呼ぶ(存在しなければ∞)。σの位数=⟨σ⟩の位数であり、Gが有限群ならσの位数は|G|の約数。"},
+{lec:8,f:"Zの部分群・Z/mZの部分群の形",b:"Zの部分群は全てmZの形。Z/mZの部分群は全てnZ/mZ=⟨n⟩(nはmの約数)の形。"},
+{lec:8,f:"有限群の部分群を求める2つの定石",b:"①(Z/mZ型)対応原理でmの約数xごとにxZ/mZを対応させる ②(位数pqの型)ラグランジュより部分群位数は1,p,q,pqのみに絞り、素数位数の部分群は巡回群であることを使って位数p,qの元を探す。"},
+{lec:8,f:"ラグランジュの定理の逆は成り立つか",b:"成り立たない。反例: A4(位数12)には位数6の部分群が存在しない。"},
+{lec:9,f:"有限生成アーベル群の構造定理",b:"有限生成アーベル群G ≅ Zⁿ × ∏(Z/p_i^{a_i1}Z×…×Z/p_i^{a_i,ni}Z) の形に一意分解できる(有限アーベル群ならZⁿの部分は消える)。"},
+{lec:9,f:"位数nのアーベル群を分類する手順",b:"①nを素因数分解 n=p1^a1…pr^ar ②各aiをai=ai1+…+ai,niと分割 ③各分割に対応する群を全て列挙 ④構造定理よりこれらのいずれかと同型と結論。"},
+{lec:9,f:"交換子[σ,τ]と交換子群D(G)",b:"[σ,τ]=στσ⁻¹τ⁻¹。D(G)=⟨[σ,τ]|σ,τ∈G⟩はGの正規部分群で、G/D(G)はアーベル群(Gのアーベル化 G^ab と呼ぶ)。"},
+{lec:9,f:"交換子群の具体例",b:"[Sn,Sn]=An、[GL(n),GL(n)]=SL(n)。行列群→detが1のものの集まり、置換群→sgnが1のものの集まり、というパターンが多い。"},
+{lec:9,f:"アーベル群への準同型写像を求める定石",b:"Ψ:G→Aは、射影π:G→G/D(G) と 準同型ξ:G/D(G)→A の合成に分解できるので、G/D(G)からの準同型を全て求めればよい(G/D(G)が素数位数なら簡単)。"},
+{lec:10,f:"共役の定義と共役類",b:"σ,τ∈Gが共役 ⇔ ∃x∈G s.t. τ=xσx⁻¹。これは同値関係で、σの同値類C(σ)を共役類と呼ぶ。"},
+{lec:10,f:"中心Z(G)の定義と類等式",b:"Z(G)={σ∈G|∀τ,στ=τσ}。G=Z(G)⊔C(x1)⊔…⊔C(xl) という分解から |G|=|Z(G)|+Σ|C(xi)| (類等式)。"},
+{lec:10,f:"共役類分割を求める手順",b:"①中心Z(G)を求める ②G=Z(G)⊔(共役類たち)の分解を予想する ③任意の元がどちらかに属すことを示す ④異なる共役類同士は交わらないことを示す。"},
+{lec:10,f:"Snにおける共役の判定法",b:"σとτが共役 ⇔ 同じ分解型(サイクルタイプ)を持つ。n>2のときSnの中心は{id}のみ。"},
+{lec:10,f:"中心化群C_G(σ)の定義と公式",b:"C_G(σ)={τ∈G|τσ=στ}はGの部分群(正規とは限らない)。|C(σ)|=[G:C_G(σ)]=|G|/|C_G(σ)| (共役類の個数の公式)。"},
+{lec:10,f:"正規化群N_G(T)の定義",b:"N_G(T)={σ∈G|σT=Tσ}。Tが部分群ならTはN_G(T)の正規部分群。[G:N_G(T)]=|{σTσ⁻¹|σ∈G}| (Tの共役部分群の個数)。"},
+{lec:11,f:"降中心列Γ_G(k)と冪零群",b:"Γ_G(1)=G, Γ_G(k)=[Γ_G(k-1),G](各Γ_G(k)はGの正規部分群)。Γ_G(c+1)={1_G}となるcが存在するときGを級cの冪零群と呼ぶ。"},
+{lec:11,f:"冪零群の性質",b:"部分群・剰余群は冪零群。GとHが冪零群ならG×Hも冪零群。自明でない冪零群の中心Z(G)は自明でない({1}でない)。"},
+{lec:11,f:"冪零群であることを示す3手法",b:"①アーベル群であることを示す(アーベル群は[G,G]={1}なので冪零)②既知の冪零群の部分群/剰余群/直積であることを利用する ③Γ_G(k)を直接計算し{1_G}になるkを見つける。"},
+{lec:11,f:"冪零群でないことを示す2手法",b:"①あるkでΓ_G(k)=Γ_G(k+1)(≠{1})となることを示す(抽象群では[G,G]=Gを示すことが多い)②『自明でない冪零群の中心は自明でない』の対偶を使い、中心Z(G)が自明であることを示す(n>2のSnなど)。"},
+{lec:12,f:"導来列D_G(k)と可解群",b:"D_G(1)=G, D_G(k)=[D_G(k-1),D_G(k-1)](各D_G(k)はGの正規部分群)。D_G(c+1)={1_G}となるcが存在するときGを級cの可解群と呼ぶ。"},
+{lec:12,f:"可解群の性質(冪零群との決定的な違い)",b:"部分群・剰余群・直積も可解群。冪零群ならば可解群。さらに『N◁GでNとG/Nが共に可解群 ⇔ Gが可解群』が成り立つ(この同値性は冪零群では成り立たない!)"},
+{lec:12,f:"可解群であることを示す4手法",b:"①アーベル群であることを示す ②既知の可解群の部分群/剰余群/直積を利用 ③D_G(k)を直接計算 ④正規部分群NでNとG/Nがともに可解群であるものを見つける(冪零群にはない裏技)。"},
+{lec:12,f:"Lie-Kolchinの定理(概要)",b:"GL(n:C)の可解な部分群Hは、適当な基底変換P で {PhP⁻¹|h∈H}⊂B₋(下三角行列)にできる。ガロア理論の線型代数版とみなせる。"},
+{lec:13,f:"群作用の定義",b:"写像φ:G×X→Xが ①(στ)x=σ(τx) ②1_G x=x を満たすとき、GはXに(左から)作用すると言い G↷X と書く。"},
+{lec:13,f:"軌道の定義と軌道分解",b:"x∼y ⇔ ∃g∈G, gx=y、で同値関係が定まる。xの軌道Gx={gx|g∈G}。X=⊔Gx_λ という分解を軌道分解と言う。"},
+{lec:13,f:"固定化群S_G(x)と軌道-固定化群定理",b:"S_G(x)={σ∈G|σx=x}(Gの部分群)。集合として G/S_G(x)≅Gx、特に |Gx|=[G:S_G(x)]。"},
+{lec:13,f:"推移的・自由・効果的な作用の定義",b:"推移的: ∀x,y∈X, ∃g, gx=y。自由: ∀x, S_G(x)={1_G}。効果的: ∀x, gx=x ⇒ g=1_G。"},
+{lec:13,f:"『集合を剰余類集合で表せ』の手順",b:"①Gの作用を示す ②計算しやすい点x0を選ぶ ③推移性(∀x,∃g,gx0=x)を示す ④固定化群S_G(x0)を求める ⑤ X≅G/S_G(x0) と結論する。"},
+{lec:13,f:"Burnsideの補題",b:"|G|・|X/G| = Σ_{g∈G} |F_g|(F_g={x∈X|gx=x})。塗り分けなど『同一視した数え上げ』に使う。"}
+];
+
+const typicalProblems = [
+{lec:1,title:"問1型: Gが群であることを示せ",statement:"与えられた集合Gと演算が群の公理を満たすことを示す、基本中の基本の証明問題。",steps:[
+"任意のA,B∈GでA・B∈Gが成り立つか確認する(積が定義されているか)",
+"任意のA,B,C∈Gで(A・B)・C=A・(B・C)を確認(既知の演算なら一言でよい)",
+"単位元の候補eを挙げ、e・σ=σ・e=σ(σは任意のGの元)を確認する",
+"逆元の候補を挙げ、g・g⁻¹=g⁻¹・g=e を確認する"],
+example:"例: Rベクトル空間Vにx・y=x+yで積を入れると群になる。①x+y∈V ②加法の結合律 ③零ベクトルが単位元 ④-xが逆元、で示せる。GL(n:K), SL(n:K)も単位行列・逆行列を候補にして同様に示す。"},
+{lec:1,title:"問1型: Gが群でないことを示せ",statement:"群の4条件のどれかが破れることを示す。",steps:[
+"Gが群であると仮定する(背理法の枠組みを作る)",
+"積で閉じているか確認。破れていれば終了",
+"結合律を確認。破れていれば終了",
+"単位元の候補の性質を書き出し、存在するかどうかを検討する",
+"逆元がGの中で構成できないことを示す(Step3で作った単位元候補を使い矛盾を導く)"],
+example:"例: G={n次正方行列A|∃m∈Z≥0, det(A)=2^m} に通常の積を入れる。det(A)=2^mの形は積で閉じるが、逆行列のdetは2^{-m}となり2の非負整数乗の形にならない場合があるため、逆元がGに入らず群にならない。"},
+{lec:2,title:"問2型: Hが部分群となることを示せ",statement:"部分群の定義4条件を順にチェックする、最頻出パターン。",steps:[
+"H⊂Gであることを確認する",
+"任意のh1,h2∈Hをとりh1h2∈Hを示す(積で閉じている)",
+"Gの単位元を具体的に求め、1_G∈Hを示す",
+"任意のh∈Hについてh⁻¹∈Hを示す"],
+example:"例(H=⟨g⟩={gⁿ|n∈Z}が部分群): h1=g^{n1},h2=g^{n2}とすればh1h2=g^{n1+n2}∈H。g⁰=1_GよりH∋1_G。h=g^nの逆元はg^{-n}∈H。よってHは部分群。\n例(Δ={(g,g)|g∈G}がG×Gの部分群): h1h2=(g1,g1)(g2,g2)=(g1g2,g1g2)∈Δ。単位元(1_G,1_G)∈Δ。逆元(h,h)⁻¹=(h⁻¹,h⁻¹)∈Δ。"},
+{lec:2,title:"問2型: 生成される部分群を求めよ",statement:"Z/mZのn̄が生成する部分群、あるいは群の生成系を具体的に求める問題。",steps:[
+"『nが生成する部分群の元はある整数xでnxと書ける』ことを述べる",
+"gcd(n,m)=aとおき、x=b(m/a)+c(0≤c≤m/a -1)と分解する",
+"nx=n(b(m/a)+c) を計算し、nb(m/a)=(bm/a・n)…がmの倍数になり消えることを示す(結局cnの形に帰着)",
+"生成される部分群は{0,a,2a,…,m-a}=⟨a⟩(a=gcd(n,m))である、と結論する"],
+example:"例: Z/6Zの2̄が生成する部分群は{0̄,2̄,4̄}(gcd(2,6)=2)。"},
+{lec:3,title:"問1型: 置換の積・逆置換の計算",statement:"S_nの元の積や逆元を計算する計算問題。",steps:[
+"σ・τ=σ∘τ なので、先にτを適用し、その後σを適用する(右から順に読む)",
+"各数字1,…,nについて、τで移った先をさらにσで移し、最終的な行き先を求める",
+"逆置換は上下の対応を入れ替えるだけ(σ(i)=j ⇒ σ⁻¹(j)=i)"],
+example:"例: (2 3 5)(2 4) を計算。(24)で2→4,4→2、それ以外固定。続けて(235)を適用: 1→1、2→4→4、3→3→5、4→2→3、5→5→2。よって1→1,2→4,3→5,4→3,5→2、これは巡回置換(2 4 3 5)。"},
+{lec:3,title:"問2型: 互換の積への分解と偶奇判定",statement:"置換を互換の積で表し、偶置換・奇置換を判定する。",steps:[
+"置換を互いに文字を共有しない巡回置換の積に分解する",
+"各巡回置換(a1,…,am)を(a1,am)(a1,a_{m-1})…(a1,a2)の形で互換の積に分解する",
+"得られた互換の総数の偶奇を数え、偶数なら偶置換、奇数なら奇置換と判定する"],
+example:"例: (1 2 3;2 3 1) は巡回置換(1 2 3)であり、(1 2 3)=(1 3)(1 2)。互換2個なので偶置換。"},
+{lec:4,title:"問2型: 剰余類分割を求めよ",statement:"部分群Hによる群Gの左剰余類分割を具体的に書き出す。",steps:[
+"Hの元を全て書き出す(idH=Hから始める)",
+"H(と既出の剰余類)に含まれない元σ1を1つ選び、σ1Hを書き出す",
+"まだ現れていない元σ2を選び、σ2Hを書き出す。これを元が尽きるまで繰り返す",
+"G=H⊔σ1H⊔σ2H⊔…という分割を得る"],
+example:"例: S3の{(13)}が生成する部分群H={id,(13)}による剰余類分割は、H, (12)H={(12),(12)(13)}, (23)H={(23),(23)(13)} の3つ([S3:H]=3)。"},
+{lec:4,title:"問1型: ラグランジュの定理を使う典型",statement:"素数位数の群の部分群を決定する問題。",steps:[
+"ラグランジュの定理より、部分群Hの位数は|G|の約数であることを述べる",
+"|G|=p(素数)の場合、約数は1とpのみだと確認する",
+"位数1の部分群は{1_G}のみ、位数pの部分群はG自身のみと結論する"],
+example:null},
+{lec:5,title:"問2型: 正規部分群であることを示せ",statement:"部分群Nが正規部分群になることを示す3パターン。",steps:[
+"【定義から愚直に】まず部分群であることを確認し、任意のg∈G,n∈Nについてgng⁻¹∈Nを示す",
+"【定理を使う】『指数2の部分群は正規』『アーベル群の部分群は全て正規』などの既知定理を適用できないか検討する",
+"【正規にならないことを示す場合】gng⁻¹∉Nとなる具体的なg,nの組を1つ見つけて反例を示す"],
+example:"例: S3のW={id,(123),(132)}は指数2(|S3|/|W|=2)なので自動的に正規。一方H={id,(12)}は、(13)(12)(13)⁻¹=(23)∉Hとなるため正規部分群ではない。"},
+{lec:5,title:"問2型: 準同型写像・同型写像であることを示せ",statement:"写像fが準同型/同型であることを示す。",steps:[
+"(Gが同値関係による商集合の場合)well-defined性を確認: a1∼a2 ⇒ f(a1)=f(a2)",
+"任意のx1,x2∈Gについてf(x1)f(x2)=f(x1x2)を計算して確認する",
+"同型まで示したいなら、fが全射かつ単射(全単射)であることを追加で示す"],
+example:"例: f:Z/2Z→Z/4Z, f(z̄)=2z̄ は well-defined(z1≡z2 mod2 ⇒ 2z1≡2z2 mod4)かつ f(z1+z2)=2(z1+z2)=f(z1)+f(z2) なので準同型。"},
+{lec:6,title:"問2型: 核と像を求め、正規部分群→剰余群を決定",statement:"Nが正規部分群であることを示し、G/Nがどんな群になるかを答える、頻出の定石パターン。",steps:[
+"Ker(f)=Nとなりそうな準同型写像f:G→Hを見つける(行列群ならdet、置換群ならsgnが定番)",
+"fが準同型写像であることと、Ker(f)=Nであることを示す→『よってNは正規部分群』と結論",
+"Im(f)を求める(多くの場合、有名な群になる)",
+"『準同型定理より G/N≅Im(f)』と結論を書く"],
+example:"例: sgn:Sn→{±1}は準同型でKer(sgn)=An。よってAnはSnの正規部分群。Im(sgn)={±1}≅Z/2Zなので、準同型定理よりSn/An≅Z/2Z。"},
+{lec:6,title:"問1/2型: 中国式剰余定理で同型判定",statement:"Z/pZ×Z/qZ と Z/pqZ が同型かどうか判定する。",steps:[
+"pとqが互いに素かどうかを確認する",
+"互いに素な場合: 中国式剰余定理よりただちに同型と結論する",
+"互いに素でない場合: pqの最小公倍数m(&lt;pq)を考え、同型写像fが存在すると仮定してmf(1̄)を2通りに計算し矛盾を導く(背理法)"],
+example:null},
+{lec:7,title:"問2型: 3つの同型定理・|PQ|公式の使い分け",statement:"第1〜第3同型定理と|PQ|=|P||Q|/|P∩Q|公式をどの場面で使うか。",steps:[
+"『全射準同型の引き戻し』が絡む→第1同型定理 (f⁻¹(N)◁G, G/f⁻¹(N)≅H/N)",
+"『部分群Kと正規部分群Nの積KN』が絡む→第2同型定理 (K/(K∩N)≅KN/N)",
+"『正規部分群の入れ子K⊂H』が絡む→第3同型定理 ((G/K)/(H/K)≅G/H)",
+"『位数の計算』が絡む→|PQ|=|P||Q|/|P∩Q|"],
+example:null},
+{lec:7,title:"問2型: 対応原理でG/Nの部分群を求めよ",statement:"対応原理を使ってG/Nの部分群を具体的に決定する。",steps:[
+"Nが正規部分群であることを確認する",
+"π:G→G/N を自然な射影とし、対応原理『{G/Nの部分群}⟷{Nを含むGの部分群}』を述べる",
+"Nを含むGの部分群Hを全て書き出す(既知の定理、例えばZの部分群がmZの形であることを使う)",
+"π(H)=H/N を求め、それがG/Nの部分群であると結論する"],
+example:"例: Z/15Zの部分群を求める。15Zを含むZの部分群は15の約数dによるdZ(d=1,3,5,15)。よってZ/15Zの部分群はdZ/15Z(d=1,3,5,15)の4つ。"},
+{lec:8,title:"問2型: 巡回群の生成元・部分群を求める(3パターン)",statement:"巡回群まわりの頻出3パターン。",steps:[
+"【パターン1: 生成元を求める】Z/mZ等の有名な巡回群に帰着させて解く",
+"【パターン2: 部分群を求める】対応原理を使う(Z/mZ型)か、ラグランジュの定理で位数を絞り込む(位数pq型)",
+"【パターン3: 何と同型か】位数が素数ならZ/pZと同型。巡回群の部分群・剰余群も巡回群になることを使う"],
+example:"例(パターン3): Z/72Zで9̄が生成する部分群A(位数8)と12̄が生成する部分群B(位数6)を考える。A+B=⟨gcd(9,12)⟩=⟨3⟩(位数24)、A∩B=⟨lcm(9,12)⟩=⟨36⟩(位数2)。(A+B)/(A∩B)は位数12の巡回群Z/12Zと同型。"},
+{lec:9,title:"問2型: 有限アーベル群を分類せよ",statement:"与えられた位数nのアーベル群を全て列挙する。",steps:[
+"nを素因数分解する: n=p1^{a1}…pr^{ar}",
+"各aiをai=ai1+…+ai,ni(ai1≥…≥ai,ni≥1)の形に分割する(分割数だけ場合分けが生じる)",
+"各分割に対応するアーベル群 ∏(Z/p^{ai1}Z×…×Z/p^{aini}Z) を列挙する",
+"『構造定理より、位数nのアーベル群は上記のいずれかと同型になる』と結論する(中国式剰余定理で整理してもよい)"],
+example:"例: 位数12=2²・3のアーベル群。2の分割は2=2または1+1。よってZ/4Z×Z/3Z ≅ Z/12Z、または Z/2Z×Z/2Z×Z/3Z ≅ Z/2Z×Z/6Z の2種類。"},
+{lec:9,title:"問2型: 交換子群を求めよ",statement:"与えられた群Gの交換子群D(G)=[G,G]を求める。",steps:[
+"[G,G]の候補Hを見つける(行列群→det=1の集合、置換群→sgn=1の集合、などが定番)",
+"任意のg1,g2∈Gに対し[g1,g2]∈Hを示す(detやsgnの準同型性から従うことが多い)",
+"逆にH⊂[G,G]を示す。H=⟨h1,…,hn⟩と書けるなら各hiが[G,G]の元であることを示せば十分"],
+example:"アーベル群の交換子群は{1_G}。[Sn,Sn]=An、[GL(n),GL(n)]=SL(n)。"},
+{lec:10,title:"問2型: 共役類分割(類等式)を求めよ",statement:"群Gの共役類分割・類等式を具体的に求める。",steps:[
+"中心Z(G)を求める(x∈Z(G)⇔∀y,xy=yx を満たすxを特定する)",
+"G=Z(G)⊔C(x1)⊔…⊔C(xl) の分解を予想する",
+"任意のx∈Gがどれか1つの部分に属すことを確認する",
+"異なる共役類同士が交わらないことを確認し、類等式|G|=|Z(G)|+Σ|C(xi)|を書く"],
+example:"例: S3の類等式。Z(S3)={id}、C((12))={(12),(13),(23)}(互換全体)、C((123))={(123),(132)}(3-サイクル全体)。よって |S3|=1+3+2=6。"},
+{lec:11,title:"問2/3型: 冪零群であることを示せ",statement:"与えられた群Gが冪零群であることを示す。",steps:[
+"アーベル群であることを示す(最も簡単。アーベルなら自動的に冪零)",
+"既知の冪零群の部分群・剰余群・直積であることを利用する",
+"Γ_G(k)=[Γ_G(k-1),G]を直接計算していき、Γ_G(c+1)={1_G}となるcを見つける"],
+example:"例: G={上三角行列で対角成分が1(1,a;0,1の2×2型)| a∈Z} は交換子を計算すると急速に単位行列に潰れることが確認でき、冪零群になる。"},
+{lec:12,title:"問2/3型: 可解群であることを示せ",statement:"与えられた群Gが可解群であることを示す(冪零群より使える手が1つ多い)。",steps:[
+"アーベル群であることを示す",
+"既知の可解群の部分群・剰余群・直積であることを利用する",
+"D_G(k)=[D_G(k-1),D_G(k-1)]を直接計算し{1_G}になるkを見つける",
+"【冪零群にはない裏技】正規部分群NでNとG/Nがともに可解群であるものを見つける"],
+example:"例: S3は[S3,S3]=A3(位数3、巡回群でアーベル)なので[A3,A3]={id}となり可解。S4は[S4,S4]=A4、A4の中のH={id,(12)(34),(13)(24),(14)(23)}が正規かつアーベル、A4/Hは位数3の巡回群なのでA4もS4も可解群となる。"},
+{lec:13,title:"問2/3型: 群作用・軌道分解・剰余類表示を示す",statement:"作用の証明、軌道分解、Gの剰余類集合による表示の3点セット。",steps:[
+"【作用であることの証明】(στ)x=σ(τx) と 1_G x=x の2条件を確認する(商集合上の作用ならwell-defined性も先にチェック)",
+"【軌道分解】計算しやすい代表元を選び、軌道Gxを求め、異なる軌道同士が交わらないことを確認する",
+"【剰余類集合による表示】推移的であることを示し、固定化群S_G(x0)を求め、X≅G/S_G(x0)と結論する(軌道-固定化群定理を使う)"],
+example:"例: GL(n:C)/B₋ ≅ Fl(n)(旗多様体)。GL(n:C)が旗多様体に推移的に作用し、標準的な旗(F1,…,Fn-1)の固定化群がB₋であることを示せば従う。"}
+];
+
+const insightProblems = [
+{title:"ラグランジュの定理の逆の反例",problem:"有限群Gに対して『|G|の任意の約数aに対して位数aの部分群が存在する』は一般には成り立たないことを示せ。",
+hint:"反例としてA4(位数12)を使う。位数6の部分群Hが存在すると仮定すると[A4:H]=2なので自動的に正規部分群になる、という事実がカギ。",
+solution:"A4の位数は12。位数6の部分群Hが存在すると仮定する。[A4:H]=12/6=2なので、Hは正規部分群である(指数2の部分群は自動的に正規)。すると|A4/H|=2であり、2と3は互いに素なので、『σの位数が|G/N|と互いに素ならσ∈N』という定理より、A4の位数3の元は全てHに含まれることになる。ところがA4には位数3の元(3-サイクル)が8個存在し、これは|H|=6に矛盾する。よって位数6の部分群は存在しない。"},
+{title:"σの位数から所属を決定する問題",problem:"有限群Gの正規部分群Nと剰余群G/Nについて、Gの元σの位数が|G/N|と互いに素であれば、σ∈Nとなることを示せ。",
+hint:"σの位数をn、σN(∈G/N)の位数をmとおき、mがnの約数かつ|G/N|の約数であることの両方を使う。",
+solution:"σの位数をn、σN∈G/Nの位数をmとおく。σⁿ=1_Gより(σN)ⁿ=σⁿN=N なので、mはnの約数。一方、G/Nの部分群⟨σN⟩の位数はmなので、ラグランジュの定理よりmは|G/N|の約数でもある。したがってmはnと|G/N|の公約数だが、両者は互いに素と仮定しているのでm=1。よってσN=N、すなわちσ∈N。"},
+{title:"中国式剰余定理の逆(背理法)",problem:"p,qが互いに素でない整数のとき、Z/pZ×Z/qZ と Z/pqZ は同型にならないことを示せ。",
+hint:"pとqの最小公倍数mをとると、m&lt;pqとなる点が背理法の出発点。同型写像fが存在すると仮定し、mf(1̄)を2通りに計算する。",
+solution:"pとqの最小公倍数をmとすると、互いに素でないのでm&lt;pq。同型写像f:Z/pqZ→Z/pZ×Z/qZが存在すると仮定し、f(1̄)=(x,y)とおく。すると mf(1̄)=(mx,my)=(0̄,0̄)(mはpの倍数かつqの倍数だから)。一方m≠0∈Z/pqZ(m&lt;pq)であり、fが同型写像(特に単射)なのでmf(1̄)=f(m̄)≠(0̄,0̄)となるはずで矛盾。よって同型にならない。"},
+{title:"非可換な単純群は冪零群でない",problem:"群Gが非可換であり、{1_G}とG以外に正規部分群を持たない(単純群)とする。このときGは冪零群でないことを示せ。",
+hint:"『自明でない冪零群の中心は自明でない』という定理と、中心Z(G)が常に正規部分群であるという事実を組み合わせる。",
+solution:"背理法で示す。Gが冪零群だと仮定すると、Gが非自明({1_G}でない)なのでZ(G)は自明でない({1_G}でない)。ところがZ(G)は常にGの正規部分群であり、Gは単純群なのでZ(G)={1_G}またはZ(G)=Gしかありえない。Z(G)は自明でないのでZ(G)=G、つまりGはアーベル群となるが、これはGが非可換であることに矛盾する。よってGは冪零群でない。"},
+{title:"n>2でSnが冪零群でないことの証明",problem:"n>2のとき、Snは冪零群でないことを示せ。",
+hint:"n>2のときSnの中心は{id}のみであることを使う。冪零群なら中心は非自明のはず。",
+solution:"n>2のときSnは非可換であり、Snの中心はZ(Sn)={id}であることが知られている(共役類の判定より、n>2では自明な元しか他の全ての元と可換にならない)。もしSnが冪零群であれば、非自明な冪零群の中心は自明でないはずだが、Z(Sn)={id}はこれに反する。よってSnは冪零群ではない。"},
+{title:"S3, S4が可解群であることの証明",problem:"S3とS4が可解群であることを示せ。",
+hint:"導来列D_G(k)を具体的に計算する。S4の場合はA4の中の位数4の正規部分群H={id,(12)(34),(13)(24),(14)(23)}が鍵。",
+solution:"(1) [S3,S3]=A3であり、A3は位数3(素数)の巡回群なのでアーベル、よって[A3,A3]={id}。導来列がS3⊳A3⊳{id}となりS3は可解群。\n(2) [S4,S4]=A4(位数12)。H={id,(12)(34),(13)(24),(14)(23)}はS4の(22)型の元全体で正規部分群、よってA4の正規部分群でもある。Hの元同士は全て可換(直接計算で確認できる)なのでHはアーベル群、[H,H]={id}。さらに|A4/H|=12/4=3(素数)なのでA4/Hは巡回群Z/3Zと同型でアーベル。導来列がS4⊳A4⊳H⊳{id}となり、各商がアーベルなのでS4は可解群。"},
+{title:"Burnsideの補題でネックレスの塗り分けを数える",problem:"4つの玉を環状に並べたネックレスをn色で塗り分けるとき、回転と反転で移り合うものを同一視すると何通りあるか。",
+hint:"対称性の群は正四角形の対称群D4(位数8:恒等・回転3種・反転4種)。各対称操作gについて、その操作で色が変わらない塗り方の数|F_g|を数えてBurnsideの補題を適用する。",
+solution:"D4={id, r, r², r³, 4つの反転}(|D4|=8)でネックレスの塗り方全体(n⁴通り)に作用する。各元の不動点数を数える:id→n⁴、r・r³(90°/270°回転)→色が1つの巡回で揃う必要がありn通りずつ、r²(180°回転)→対角のペアが同色でよくn²通り、反転4種のうち2種(頂点を通る軸)→n³通りずつ、残り2種(辺の中点を通る軸)→n²通りずつ。合計してBurnsideの補題 |X/G|=(1/8)Σ|F_g| = (1/8)(n⁴+n+n²+n³+n³+n³+n²+n²) を計算すればよい(具体的な数値はnを代入して計算)。"},
+{title:"Snの共役作用の推移性・自由性・効果的性",problem:"n≥2、G=Snとして、共役による作用 σ・x = σxσ⁻¹ (x∈Sn) が推移的、自由、効果的のいずれであるか判定せよ。",
+hint:"推移性は『共役類がSn全体で1つだけか』、自由性は『固定化群(中心化群)が常に自明か』、効果的性は『中心が自明か』にそれぞれ対応する。",
+solution:"推移的でない:例えばidの共役類は{id}のみでSn全体をカバーしない(複数の共役類=分解型が存在するため)。自由でもない:固定化群は中心化群C_G(x)であり、x=idのときC_G(id)=G全体になってしまい{1_G}にならない。効果的である(n>2のとき):全てのxでσxσ⁻¹=xとなるσは中心Z(Sn)={id}のみなので、σ=1_Gしかありえない。(n=2のときはS2自体がアーベルで中心がS2全体になるため効果的にもならない点に注意)"},
+{title:"対応原理と生成部分群の公式証明",problem:"群Gの正規部分群Nと商写像π:G→G/Nに対し、G/Nの部分群A,Bについて π⁻¹(⟨A∪B⟩) = ⟨π⁻¹(A)∪π⁻¹(B)⟩ を示せ。",
+hint:"⟨S⟩は『Sを含む最小の部分群』という特徴づけを使い、両辺が互いを含むことを示す(⊂と⊃の双方向)。",
+solution:"π⁻¹(A)∪π⁻¹(B) ⊂ π⁻¹(⟨A∪B⟩)であり、右辺は部分群なので⟨π⁻¹(A)∪π⁻¹(B)⟩ ⊂ π⁻¹(⟨A∪B⟩)が従う(⟨S⟩がSを含む最小の部分群であることより)。逆に、π(⟨π⁻¹(A)∪π⁻¹(B)⟩) はA∪Bを含む部分群になるので⟨A∪B⟩⊂π(⟨π⁻¹(A)∪π⁻¹(B)⟩)となり、両辺にπ⁻¹を施せば π⁻¹(⟨A∪B⟩) ⊂ ⟨π⁻¹(A)∪π⁻¹(B)⟩ (Nを含む部分群であることに注意) が従う。よって両辺は一致する。"},
+{title:"Snからアーベル群への準同型はsgnの本質しかない",problem:"Aをアーベル群とする。準同型写像Ψ:Sn→Aは、自明な写像かsgnと『本質的に同じ』ものしか存在しないことを示せ。",
+hint:"任意の準同型は、射影π:Sn→Sn/D(Sn)とD(Sn)からの準同型ξの合成に分解できる。D(Sn)=[Sn,Sn]=Anであり、Sn/An≅Z/2Zであることを使う。",
+solution:"任意の準同型Ψ:Sn→Aは、Ψ(Sn)がアーベル群Aの部分群である以上、交換子群D(Sn)=Anを核に含む(D(Sn)⊂Ker(Ψ)、なぜならAはアーベルなのでΨ([σ,τ])=[Ψ(σ),Ψ(τ)]=1_A)。よってΨはSn/An上の写像 ξ:Sn/An→A(ξ(σAn)=Ψ(σ))を誘導する。Sn/An≅Z/2Zは位数2の巡回群なので、そこからAへの準同型ξは、自明な写像(全て1_Aに送る)か、Z/2Zの生成元をAの位数2の元に送る写像の2種類しかない。後者はsgnと本質的に同じ構造(核がAn)を持つ。よってΨは自明かsgnの言い換えしか存在しない。"}
+];
+
+const lectureList = Object.keys(lectures).map(Number);
+
+/* ============ STATE (localStorage) ============ */
+const STORE_KEY = "algExamApp_v1";
+function loadState(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {cards:{},tp:{},ip:{},lec:{}}; }
+  catch(e){ return {cards:{},tp:{},ip:{},lec:{}}; }
+}
+let state = loadState();
+function saveState(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+/* ============ TABS ============ */
+const tabs = [
+  {id:"home",label:"🏠 ホーム"},
+  {id:"q1",label:"① 知識・計算"},
+  {id:"q2",label:"② 典型証明"},
+  {id:"q3",label:"③ 発想問題"},
+  {id:"progress",label:"📊 進捗"}
+];
+const nav = document.getElementById("tabnav");
+tabs.forEach((t,i)=>{
+  const b = document.createElement("button");
+  b.textContent = t.label;
+  b.onclick = ()=>showTab(t.id);
+  b.dataset.id = t.id;
+  if(i===0) b.classList.add("active");
+  nav.appendChild(b);
+});
+function showTab(id){
+  document.querySelectorAll("section.tab").forEach(s=>s.classList.remove("active"));
+  document.getElementById("tab-"+id).classList.add("active");
+  nav.querySelectorAll("button").forEach(b=>b.classList.toggle("active", b.dataset.id===id));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ============ COUNTDOWN ============ */
+function renderCountdown(){
+  const target = new Date(2026,6,24,18,37,0); // 7/24 18:37 JST想定
+  const el = document.getElementById("countdown");
+  function tick(){
+    const now = new Date();
+    let diff = target - now;
+    if(diff < 0) diff = 0;
+    const d = Math.floor(diff/86400000);
+    const h = Math.floor(diff%86400000/3600000);
+    const m = Math.floor(diff%3600000/60000);
+    const s = Math.floor(diff%60000/1000);
+    el.innerHTML = `
+      <div class="cbox"><div class="num">${d}</div><div class="lab">日</div></div>
+      <div class="cbox"><div class="num">${h}</div><div class="lab">時間</div></div>
+      <div class="cbox"><div class="num">${m}</div><div class="lab">分</div></div>
+      <div class="cbox"><div class="num">${s}</div><div class="lab">秒</div></div>`;
+  }
+  tick(); setInterval(tick,1000);
+}
+
+/* ============ HOME TAB ============ */
+function renderHome(){
+  const el = document.getElementById("tab-home");
+  el.innerHTML = `
+  <h2>試験の型と配点</h2>
+  <div class="grid2">
+    <div class="card"><b>問1(25点・小問6問)</b><br><span class="lead">簡単な知識問題・計算問題。定義の確認と、置換の積やZ/mZの計算などの手を動かす問題が中心。ここは満点近くを死守する。</span></div>
+    <div class="card"><b>問2(30点・小問3問)</b><br><span class="lead">典型的な証明問題。授業で繰り返し出てきた「答案の型」をそのまま書けるかが勝負。配点が一番大きい。</span></div>
+    <div class="card"><b>問3(25点・小問3問)</b><br><span class="lead">少しだけ発想が必要な証明問題。ただし必ずしも一番難しいわけではないので、問1・2が終わらなくても手を出す価値あり。</span></div>
+  </div>
+  <p class="lead">出題範囲は第1回〜第13回のほぼ全て(第14回のシローの定理・p群パートは出題対象外)。部分点は積極的に出す方針で、記述の姿勢(定義に立ち返って説明する)だけでも減点を防げる。得点調整の可能性が高いので最後まで諦めずに埋めること。</p>
+
+  <h2>残り3日の学習プラン</h2>
+  <div class="plan-day">
+    <h3>Day 1(7/21・今日、残り時間): 全体像の高速インストール</h3>
+    <ul>
+      <li>この「①知識・計算」タブのフラッシュカードを全13回ぶん1周する(理解より暗記優先、わからなくても先に進む)</li>
+      <li>特に第5〜7回(正規部分群・準同型定理・対応原理)と第8〜9回(巡回群・アーベル群の分類)は他の全ての土台になるので優先</li>
+      <li>寝る前に、進捗タブでどこが手薄かを確認しておく</li>
+    </ul>
+  </div>
+  <div class="plan-day">
+    <h3>Day 2(7/22): 典型証明を「手で」書く</h3>
+    <ul>
+      <li>「②典型証明」タブの問題を、答えを見る前に必ず自分の手でノートに書いてみる(読むだけでは本番で書けない)</li>
+      <li>特に頻出度が高いもの: 部分群の証明/正規部分群の証明/準同型定理の使い方/対応原理/巡回群・アーベル群の分類/共役類分割</li>
+      <li>書いた後に模範解答パターンと見比べて、「定義への立ち返り方」「結論の書き方」を揃える</li>
+    </ul>
+  </div>
+  <div class="plan-day">
+    <h3>Day 3(7/23): 発想問題演習+総合模試</h3>
+    <ul>
+      <li>「③発想問題」タブをヒントだけ見て自力で方針を立てる練習をする(解答を先に見ない)</li>
+      <li>時間を計って80分の通し演習を1回行う(問1簡単な計算→問2型を書く→問3は方針だけでも書く、の時間配分を体で覚える)</li>
+      <li>弱点が残っている回をフラッシュカードで再確認</li>
+    </ul>
+  </div>
+  <div class="plan-day">
+    <h3>Day 4(7/24・試験当日): 仕上げ</h3>
+    <ul>
+      <li>朝〜試験直前: フラッシュカードだけを高速で回す(新しい範囲には手を出さない)</li>
+      <li>「答案の型」(下の減点対策)を声に出して確認する</li>
+      <li>持ち物: 筆記用具・飲み物・学生証。6限は18:25着席、7限は19:50着席。</li>
+    </ul>
+  </div>
+
+  <h2>答案で減点されないためのポイント</h2>
+  <div class="card lead">
+    先生は「文章として説明する気が無い」答案を問1で-1点、問2・問3で-2点減点すると明言している。逆に言えば、以下を守るだけで確実に守れる点がある。
+    <ul>
+      <li>いきなり計算・記号を書き始めず、「〜の定義より」「〜の定理より」と根拠を一言添える</li>
+      <li>「任意の◯◯を取る」「ここで◯◯とおく」など、記号を導入する際に一言説明を入れる</li>
+      <li>最後に「よって〜が示された」「したがって〜と同型になる」と結論を明示して締める</li>
+      <li>部分点は積極的に出る方針なので、完答できなくても方針・途中式は必ず書く</li>
+    </ul>
+  </div>
+
+  <h2>今後の代数学の学び方(試験後の指針)</h2>
+  <div class="card lead">
+    <ul>
+      <li>試験範囲外の第14回(p群・シローの定理)は、有限群論の理解を完成させる重要パートなので、試験後に必ず復習する</li>
+      <li>先生自身が「演習問題・レポート問題を普段から解くことが一番の対策」と明言している。今回のような一夜漬け的な対策ではなく、毎週の演習問題を解く→添削を受ける、というサイクルを次学期以降も継続する</li>
+      <li>理解度の確認方法として「人に説明できるか」を基準にする。準同型定理・対応原理・同型定理は、群論の先(環論・体論・ガロア理論)でも繰り返し使う中核的な考え方なので、暗記でなく「なぜ成り立つか」を言葉で説明できるようにしておく</li>
+      <li>可解群・冪零群・Lie-Kolchinの定理は、今回の授業でも触れられていた通りガロア理論の伏線。次に進むなら体の拡大・ガロア対応の単元で今回の概念がそのまま再登場する</li>
+      <li>参考書としては雪江明彦『代数学1・2・3』(群論→環論→体とガロア理論の順で丁寧)、または桂利行『代数学I 群と環』、より抽象的に学びたい場合はDummit & Foote "Abstract Algebra" が定番</li>
+      <li>間隔反復(1日後・1週間後・1ヶ月後に見直す)で今回覚えた内容を定着させる。一夜漬けの知識は忘れるのも早いので、期末が終わっても週1回程度この種の復習を続けると次の科目にも効いてくる</li>
+    </ul>
+  </div>
+  `;
+}
+
+/* ============ FLASHCARDS (Q1) ============ */
+function cardKey(i){ return "c"+i; }
+function renderQ1(){
+  const el = document.getElementById("tab-q1");
+  el.innerHTML = `
+    <h2>問1対策: 定義・定理フラッシュカード</h2>
+    <p class="lead">タップ/クリックで裏面を表示。覚えたら「覚えた」を押すとチェックが進捗タブに反映されます。</p>
+    <div class="toolbar">
+      <select id="lecFilter"><option value="all">全ての回</option></select>
+      <button class="btn" id="shuffleBtn">🔀 シャッフル</button>
+      <button class="btn" id="resetBtn">未習得のみ表示</button>
+      <span class="counter" id="q1counter"></span>
+    </div>
+    <div id="cardList"></div>
+  `;
+  const sel = document.getElementById("lecFilter");
+  lectureList.forEach(n=>{
+    const o = document.createElement("option");
+    o.value = n; o.textContent = "第"+n+"回: "+lectures[n];
+    sel.appendChild(o);
+  });
+  let order = flashcards.map((_,i)=>i);
+  let onlyUndone = false;
+  function draw(){
+    const filt = sel.value;
+    const list = document.getElementById("cardList");
+    list.innerHTML = "";
+    let shown = 0, doneCount=0;
+    order.forEach(i=>{
+      const c = flashcards[i];
+      if(filt!=="all" && String(c.lec)!==filt) return;
+      const isDone = !!state.cards[cardKey(i)];
+      if(isDone) doneCount++;
+      if(onlyUndone && isDone) return;
+      shown++;
+      const div = document.createElement("div");
+      div.className = "flash"+(isDone?" done":"");
+      div.innerHTML = `
+        <div class="tag">第${c.lec}回</div>
+        <div class="front">${c.f}</div>
+        <div class="back">${c.b}</div>
+        <div class="foot"><button class="markbtn">${isDone?"✓ 覚えた":"覚えた"}</button></div>`;
+      div.addEventListener("click",(e)=>{
+        if(e.target.classList.contains("markbtn")) return;
+        div.classList.toggle("open");
+      });
+      div.querySelector(".markbtn").addEventListener("click",(e)=>{
+        e.stopPropagation();
+        state.cards[cardKey(i)] = !state.cards[cardKey(i)];
+        saveState(); draw();
+      });
+      list.appendChild(div);
+    });
+    document.getElementById("q1counter").textContent = `表示中 ${shown}件 / 習得済み ${doneCount} / 全${flashcards.length}件`;
+  }
+  sel.onchange = draw;
+  document.getElementById("shuffleBtn").onclick = ()=>{
+    for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+    draw();
+  };
+  document.getElementById("resetBtn").onclick = (e)=>{
+    onlyUndone = !onlyUndone;
+    e.target.textContent = onlyUndone ? "全て表示" : "未習得のみ表示";
+    draw();
+  };
+  draw();
+}
+
+/* ============ TYPICAL PROBLEMS (Q2) ============ */
+function tpKey(i){ return "tp"+i; }
+function renderQ2(){
+  const el = document.getElementById("tab-q2");
+  el.innerHTML = `
+    <h2>問2対策: 典型証明問題バンク</h2>
+    <p class="lead">まず自分の手でノートに答案を書いてから「模範解答の型」を開くこと。読むだけでは本番で書けません。</p>
+    <div class="toolbar">
+      <select id="lecFilter2"><option value="all">全ての回</option></select>
+      <span class="counter" id="q2counter"></span>
+    </div>
+    <div id="probList2"></div>
+  `;
+  const sel = document.getElementById("lecFilter2");
+  lectureList.forEach(n=>{
+    const o = document.createElement("option");
+    o.value = n; o.textContent = "第"+n+"回: "+lectures[n];
+    sel.appendChild(o);
+  });
+  function draw(){
+    const filt = sel.value;
+    const list = document.getElementById("probList2");
+    list.innerHTML = "";
+    let shown=0, doneCount=0;
+    typicalProblems.forEach((p,i)=>{
+      const isDone = !!state.tp[tpKey(i)];
+      if(isDone) doneCount++;
+      if(filt!=="all" && String(p.lec)!==filt) return;
+      shown++;
+      const div = document.createElement("div");
+      div.className = "prob"+(isDone?" done":"");
+      div.innerHTML = `
+        <div class="prob-head">
+          <span class="tag">第${p.lec}回</span>
+          <span class="ttl">${p.title}</span>
+          <span class="chev">▶</span>
+        </div>
+        <div class="prob-body">
+          <div class="statement">${p.statement}</div>
+          <h4>答案の手順</h4>
+          <ol>${p.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+          ${p.example? `<details class="reveal"><summary>具体例つき模範解答を見る</summary><div class="content">${p.example.replace(/\n/g,"<br>")}</div></details>` : ""}
+          <div class="prob-foot"><button class="markbtn">${isDone?"✓ 練習済み":"練習済みにする"}</button></div>
+        </div>`;
+      div.querySelector(".prob-head").addEventListener("click",()=>div.classList.toggle("open"));
+      div.querySelector(".markbtn").addEventListener("click",(e)=>{
+        e.stopPropagation();
+        state.tp[tpKey(i)] = !state.tp[tpKey(i)];
+        saveState(); draw();
+      });
+      list.appendChild(div);
+    });
+    document.getElementById("q2counter").textContent = `表示中 ${shown}件 / 練習済み ${doneCount} / 全${typicalProblems.length}件`;
+  }
+  sel.onchange = draw;
+  draw();
+}
+
+/* ============ INSIGHT PROBLEMS (Q3) ============ */
+function ipKey(i){ return "ip"+i; }
+function renderQ3(){
+  const el = document.getElementById("tab-q3");
+  el.innerHTML = `
+    <h2>問3対策: 発想がいる証明問題</h2>
+    <p class="lead">先にヒントだけを読み、自分で方針を組み立ててから解答を開くこと。本番の問3もこの「一段組み合わせる」感覚がそのまま使えます。</p>
+    <div id="probList3"></div>
+    <span class="counter" id="q3counter"></span>
+  `;
+  const list = document.getElementById("probList3");
+  function draw(){
+    list.innerHTML = "";
+    let doneCount=0;
+    insightProblems.forEach((p,i)=>{
+      const isDone = !!state.ip[ipKey(i)];
+      if(isDone) doneCount++;
+      const div = document.createElement("div");
+      div.className = "prob"+(isDone?" done":"");
+      div.innerHTML = `
+        <div class="prob-head">
+          <span class="tag">問3型</span>
+          <span class="ttl">${p.title}</span>
+          <span class="chev">▶</span>
+        </div>
+        <div class="prob-body">
+          <div class="statement">${p.problem}</div>
+          <details class="reveal"><summary>ヒントを見る</summary><div class="content">${p.hint}</div></details>
+          <details class="reveal"><summary>解答の流れを見る</summary><div class="content">${p.solution.replace(/\n/g,"<br>")}</div></details>
+          <div class="prob-foot"><button class="markbtn">${isDone?"✓ 練習済み":"練習済みにする"}</button></div>
+        </div>`;
+      div.querySelector(".prob-head").addEventListener("click",()=>div.classList.toggle("open"));
+      div.querySelector(".markbtn").addEventListener("click",(e)=>{
+        e.stopPropagation();
+        state.ip[ipKey(i)] = !state.ip[ipKey(i)];
+        saveState(); draw();
+      });
+      list.appendChild(div);
+    });
+    document.getElementById("q3counter").textContent = `練習済み ${doneCount} / 全${insightProblems.length}件`;
+  }
+  draw();
+}
+
+/* ============ PROGRESS TAB ============ */
+function renderProgress(){
+  const el = document.getElementById("tab-progress");
+  function counts(){
+    const c1 = Object.values(state.cards).filter(Boolean).length;
+    const c2 = Object.values(state.tp).filter(Boolean).length;
+    const c3 = Object.values(state.ip).filter(Boolean).length;
+    return {c1,c2,c3};
+  }
+  function draw(){
+    const {c1,c2,c3} = counts();
+    const total = flashcards.length + typicalProblems.length + insightProblems.length;
+    const done = c1+c2+c3;
+    const pct = Math.round(done/total*100);
+    el.innerHTML = `
+      <h2>全体の進捗</h2>
+      <div class="card">
+        <b>総合達成度: ${pct}%</b>
+        <div class="progbar"><div style="width:${pct}%"></div></div>
+        <div class="lead">① 知識カード ${c1}/${flashcards.length}　② 典型証明 ${c2}/${typicalProblems.length}　③ 発想問題 ${c3}/${insightProblems.length}</div>
+      </div>
+      <h2>回ごとの復習チェック(自己申告)</h2>
+      <div id="lecChecklist"></div>
+      <div class="card lead" style="margin-top:16px;">
+        データは端末のブラウザ内(localStorage)にのみ保存されています。別のブラウザ/端末を開くとリセットされるので注意してください。
+      </div>
+    `;
+    const wrap = document.getElementById("lecChecklist");
+    lectureList.forEach(n=>{
+      const checked = !!state.lec[n];
+      const row = document.createElement("div");
+      row.className="lecrow";
+      row.innerHTML = `<span class="num">${n}</span><span class="name">${lectures[n]}</span>
+        <input type="checkbox" ${checked?"checked":""}>`;
+      row.querySelector("input").addEventListener("change",(e)=>{
+        state.lec[n] = e.target.checked; saveState();
+      });
+      wrap.appendChild(row);
+    });
+  }
+  draw();
+}
+
+/* ============ INIT ============ */
+renderCountdown();
+renderHome();
+renderQ1();
+renderQ2();
+renderQ3();
+renderProgress();
+</script>
+</body>
+</html>
